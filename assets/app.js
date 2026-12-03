@@ -97,14 +97,15 @@
     for(const el of active.keys()) if(el===event.target || el.contains(event.target)) finish(el);
   });
   update();
-  const targets = [...document.querySelectorAll('h1, h2, .category h3, .category-body > p:last-child, .hero-description, .about-copy > p:not(.eyebrow), .contact-copy > p')];
+  const targets = [...document.querySelectorAll('h1, h2')];
+  const played = new WeakSet();
   const visible = new Set();
   const timers = new Map();
   function start(el) {
-    if (document.hidden || reduced.matches || timers.has(el)) return;
+    if (document.hidden || reduced.matches || timers.has(el) || played.has(el)) return;
     timers.set(el, setTimeout(() => {
       timers.delete(el);
-      if (visible.has(el) && !document.hidden) type(el);
+      if (visible.has(el) && !document.hidden) { played.add(el); type(el); }
     }, 180));
   }
   if ('IntersectionObserver' in window) {
@@ -129,8 +130,11 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   if (!('IntersectionObserver' in window)) return;
   const visible = new Set();
+  const entered = new WeakSet();
   function enter(el) {
-    if (!reduced.matches && !document.hidden) el.classList.add('ui-enter');
+    if (!reduced.matches && !document.hidden && !entered.has(el)) {
+      entered.add(el); el.classList.add('ui-enter');
+    }
   }
   const observer = new IntersectionObserver(entries => {
     entries.forEach(entry => {
@@ -142,5 +146,25 @@
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) visible.forEach(el => el.classList.remove('ui-enter'));
     else visible.forEach(enter);
+  });
+})();
+
+(() => {
+  const button = document.querySelector('[data-copy-email]');
+  if (!button) return;
+  const status = document.querySelector('.copy-status');
+  button.hidden = false;
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    status.textContent = '';
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(button.dataset.copyEmail);
+      status.textContent = 'メールアドレスをコピーしました。';
+    } catch {
+      status.textContent = 'コピーできませんでした。上のメールアドレスを選択してコピーしてください。';
+    } finally {
+      button.disabled = false;
+    }
   });
 })();

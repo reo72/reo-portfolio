@@ -11,13 +11,25 @@
 
 @media(prefers-reduced-motion:reduce){.type-char.pending{visibility:visible}.type-char.caret{box-shadow:none}}
 
-/* Static imagery; only text is progressively revealed. */
-
-.type-accessible{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}.type-char.pending{visibility:hidden}.type-char.caret{box-shadow:2px 0 0 var(--cyan)}
-
-@media(prefers-reduced-motion:reduce){.type-char.pending{visibility:visible}.type-char.caret{box-shadow:none}}
-
 /* UI enters once; no hidden resting state and no background animation. */
 .ui-enter{animation:ui-enter .75s cubic-bezier(.2,.65,.3,1) both}
 @keyframes ui-enter{from{opacity:.15;transform:translateY(22px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.ui-enter{animation:none!important}}
+
+/* Content and contact additions. */
+.service-note{margin:24px 0 0;color:var(--muted)}
+.works-section{padding-top:0}
+.works-section .empty-state{margin-top:0}
+.skills{margin-top:28px}
+.skills h3,.contact-guide h3{font-size:18px}
+.skill-list{display:flex;flex-wrap:wrap;gap:10px;list-style:none;padding:0;margin:16px 0 0}
+.skill-list li{padding:5px 14px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font-size:14px}
+.contact-guide{margin:24px 0;padding-block:20px;border-block:1px solid var(--line)}
+.contact-guide ul{padding-left:1.3em;margin:12px 0;color:var(--muted)}
+.contact-guide p{margin:0;color:var(--muted);font-size:14px}
+.copy-email{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:14px;padding:8px 14px;border:1px solid var(--line);border-radius:4px;background:transparent;color:var(--text);cursor:pointer}
+.copy-email:hover{border-color:var(--cyan);color:var(--cyan)}
+.copy-email:disabled{opacity:.6;cursor:wait}
+.copy-status{font-size:14px;margin:8px 0 0;min-height:1.85em;color:var(--muted)}
+.contact-panel>*{min-width:0}
+@media(max-width:639px){.works-section{padding-top:0}.contact-copy>.button{width:100%;padding-inline:16px}}

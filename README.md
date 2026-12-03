@@ -1,3 +1,16 @@
+# 現在の設定（2026年12月3日更新）
+
+- 公開URL： https://reo-portfolio.reo7220126.workers.dev/
+- お問い合わせ：rt.reo.crafttale@gmail.com。メールリンク、アドレス表示、コピー機能を設定済み。
+- 制作分野と制作実績を別セクションに分離。作品掲載は保留（0件）。
+- 大学での学びを含む自己紹介と、C / C++ / JavaScript / Python / HTML / CSS / Unity / Blockbench を掲載。
+- 相談内容はWeb・Unityでの試作・マップやモデル制作。具体的な対応範囲は相談後に確認する表現。
+- canonical・OGP・共有画像のURLを設定済み。公開先への反映とSNSの取得結果は別途確認が必要。
+- 文字入力演出はh1・h2の初回のみ。本文は即時表示。
+- 以下には初期納品時の説明を含みます。設定状況はこの節と実ファイルを優先してください。
+
+---
+
 # REO — Game & Web Developer
 
 設計書「reo-portfolio-design(1).md」と提供画像6枚に基づく、日本語1ページの静的ポートフォリオです。HTML/CSS/JavaScriptは編集可能で、外部ライブラリ・CDN・外部フォント・送信サーバー・解析ツールを使いません。ネット接続なしでも表示できます。

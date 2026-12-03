@@ -35,10 +35,10 @@ def render(data):
             # Prefix relative assets for the nested document. Absolute external URLs remain intact.
             detail_image=image.replace('src="assets/','src="../../assets/')
             pages[ident]=f'''<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(w['title'])}｜REO</title><link rel="stylesheet" href="../../assets/style.css"><link rel="icon" href="../../assets/favicon.svg"></head><body><main class="wrap section"><p class="eyebrow">REO / WORKS</p><h1>{esc(w['title'])}</h1><p class="status">{esc(w['status'])}</p><h2>概要</h2><p>{esc(w['summary'])}</p><h2>担当</h2>{meta}<h2>工夫した点</h2><p>{esc(detail).replace(chr(10),'<br>')}</p>{detail_image}<h2>関連リンク</h2>{links(w)}<p><a href="../../index.html#works">一覧に戻る</a></p></main></body></html>'''
-    works_html='<div class="projects"><h3>制作実績</h3><div class="project-grid">'+''.join(cards)+'</div></div>' if cards else '<div class="empty-state"><span class="small-title">制作実績</span><p>公開に向けて準備中です。<br class="mobile-only">準備ができた作品から、こちらで紹介します。</p></div>'
+    works_html='<div class="projects"><div class="project-grid">'+''.join(cards)+'</div></div>' if cards else '<div class="empty-state"><p>掲載する作品は準備中です。制作についてのご相談は、お問い合わせからお寄せください。</p></div>'
     email=data.get('email','').strip()
     if email and not re.fullmatch(r'[^\s@<>"?&]+@[^\s@<>"?&]+\.[^\s@<>"?&]+',email): raise ValueError('公開メールアドレスを確認してください')
-    contact=f'<a class="button" href="mailto:{quote(email,safe="@.+")}">メールで相談する</a><a class="email" href="mailto:{quote(email,safe="@.+")}">{esc(email)}</a>' if email else '<div class="contact-pending"><strong>お問い合わせ窓口は準備中です。</strong><p>連絡先が決まり次第、こちらに掲載します。</p></div>'
+    contact=f'<a class="button" href="mailto:{quote(email,safe="@.+")}">メールで相談する</a><a class="email" href="mailto:{quote(email,safe="@.+")}">{esc(email)}</a><button class="copy-email" type="button" data-copy-email="{esc(email)}" hidden>メールアドレスをコピー</button><p class="copy-status" role="status" aria-live="polite"></p>' if email else '<div class="contact-pending"><strong>お問い合わせ窓口は準備中です。</strong><p>連絡先が決まり次第、こちらに掲載します。</p></div>'
     socials='<div class="social-links">'+''.join(f'<a href="{web_url(s["url"])}">{esc(s["label"])}</a>' for s in data.get('socials',[]) if s.get('url'))+'</div>'
     return {'WORKS':works_html,'CONTACT':contact,'SOCIAL':socials},pages
 
