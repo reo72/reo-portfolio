@@ -1,0 +1,50 @@
+[
+  {
+    "file": "hero-desktop.webp",
+    "source": "雲上の石造天文台と青い門-2.png",
+    "width": 1440,
+    "height": 810,
+    "bytes": 79756,
+    "quality": 72
+  },
+  {
+    "file": "hero-mobile.webp",
+    "source": "雲上の月光天文台-4.png",
+    "width": 640,
+    "height": 960,
+    "bytes": 63108,
+    "quality": 70
+  },
+  {
+    "file": "category-game.webp",
+    "source": "桜咲く魔法遺跡の泉-6.png",
+    "width": 720,
+    "height": 405,
+    "bytes": 59002,
+    "quality": 68
+  },
+  {
+    "file": "category-web.webp",
+    "source": "夜雲を映す発光ブラウザ-5.png",
+    "width": 720,
+    "height": 405,
+    "bytes": 31686,
+    "quality": 70
+  },
+  {
+    "file": "category-world.webp",
+    "source": "夕暮れの浮遊島と光る滝-1.png",
+    "width": 720,
+    "height": 405,
+    "bytes": 29650,
+    "quality": 70
+  },
+  {
+    "file": "about-world.webp",
+    "source": "水上の幻想遺跡と青い門-3.png",
+    "width": 800,
+    "height": 450,
+    "bytes": 64804,
+    "quality": 68
+  }
+]

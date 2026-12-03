@@ -1,40 +1,146 @@
+"use strict";
 (() => {
-  'use strict';
-  const cfg = window.PORTFOLIO;
-  const $ = id => document.getElementById(id);
-  const storage = { get(k){try{return localStorage.getItem(k)}catch{return null}}, set(k,v){try{localStorage.setItem(k,v)}catch{}} };
-  const initial = {};
-  document.querySelectorAll('[data-i]').forEach(el => { initial[el.dataset.i] = el.innerHTML; });
-  const en = {
-    navAbout:'About',navServices:'Services',navWorks:'Work',navProcess:'Process',navContact:'Contact ↗',
-    heroTitle:'Ideas into<br><span class="accent">useful</span> digital experiences.',heroLead:'From websites to workflow improvements.<br>I connect thoughtful design with practical technology.',heroContact:'Discuss your project ↗',heroWorks:'View my work ↓',
-    strip1:'Purpose-driven',strip2:'Mobile-friendly',strip3:'Clear communication',aboutTitle:'Technology, with people in mind.',aboutText:'I study IT at university and work on personal websites and software projects. My focus is on making interfaces easy to understand and use, not just visually attractive.',aboutText2:'I start by understanding your requirements and clarifying the scope. AI supports my research and development, while I take responsibility for reviewing the final content and functionality.',skillLabel:'Areas I work on',skillNote:'Availability for specific technologies depends on the project requirements.',
-    serviceTitle:'How I can help.',serviceIntro:'Practical solutions for a clearly defined scope.',priceNote:'Indicative starting prices in JPY, excluding tax. Final quotes depend on scope, materials and schedule.',worksTitle:'Selected work & personal projects.',worksIntro:'Project details and my role will be shared here.',processTitle:'From consultation to delivery.',contactTitle:'Let’s start a conversation.',contactText:'Tell me what you want to build or improve.<br>I can propose a suitable approach, budget and timeline.',backTop:'Back to top ↑'
-  };
-  const paths = {
-    edit:'<path d="M12 20H4v-8L15 1l8 8-11 11ZM13 3l8 8"/>',layout:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M10 9v11"/>',globe:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',code:'<path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/>',workflow:'<rect x="8" y="2" width="8" height="6" rx="1"/><rect x="2" y="16" width="8" height="6" rx="1"/><rect x="14" y="16" width="8" height="6" rx="1"/><path d="M12 8v4H6v4m6-4h6v4"/>',cube:'<path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 10 9-5M3 7l9 5v10"/>',folder:'<path d="M3 6h7l2 3h9v11H3z"/><path d="M3 6V4h7l2 2h7"/>'
-  };
-  const icon = key => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[key]||paths.code}</svg>`;
-  const esc = value => String(value??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const safeLink = value => {try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)?u.href:''}catch{return ''}};
-  const safeImage = value => safeLink(value) || (/^assets\/[\w./-]+$/.test(value||'')&&!value.includes('..')?value:'');
-  let lang = storage.get('portfolio-language')==='en'?'en':'ja';
-  let activeFilter='all';
-  const t = (ja,eng) => lang==='ja'?ja:eng;
-  const steps = [ ['ご相談・ヒアリング','Consultation','目的・ご要望・必要な機能を整理します。','Clarify goals, requirements and features.'],['お見積もり・契約','Quote & agreement','制作範囲・費用・納期を合意します。','Agree on scope, pricing and schedule.'],['制作・確認','Build & review','途中経過を共有し、内容や動作を確認します。','Share progress and check functionality.'],['納品','Delivery','最終確認後、合意した納品物をお渡しします。','Deliver agreed files after final checks.'] ];
-  function renderServices(){ $('skills').innerHTML=cfg.skills.map(s=>`<span class="chip">${esc(s)}</span>`).join('');$('services-list').innerHTML=cfg.services.map(s=>`<article class="service-card"><div class="service-icon">${icon(s.icon)}</div><h3>${esc(t(s.ja,s.en))}</h3><p>${esc(t(s.jaDesc,s.enDesc))}</p><div class="price">${t('', 'From ')}¥${Number(s.price).toLocaleString('ja-JP')}${t('〜','')}</div></article>`).join('');$('process-list').innerHTML=steps.map((s,i)=>`<article class="step"><span class="step-num">STEP 0${i+1}</span><h3>${esc(t(s[0],s[1]))}</h3><p>${esc(t(s[2],s[3]))}</p></article>`).join(''); }
-  function renderWorks(){const works=cfg.works||[];const categories=[...new Set(works.map(w=>w.category).filter(Boolean))];$('filters').hidden=categories.length===0;$('filters').innerHTML=''; if(categories.length){ ['all',...categories].forEach(c=>{const b=document.createElement('button');b.className='filter';b.textContent=c==='all'?t('すべて','All'):c;b.setAttribute('aria-pressed',String(activeFilter===c));b.onclick=()=>{activeFilter=c;renderWorks();const next=[...$('filters').children].find(x=>x.textContent===b.textContent);next?.focus()};$('filters').append(b)}); }
-    if(!works.length){$('works-list').innerHTML=`<article class="empty-work"><div class="empty-icon">${icon('folder')}</div><div><h3>${t('制作実績は準備中です。','Work samples are in preparation.')}</h3><p>${t('公開できる作品が整い次第、順次掲載いたします。','Projects will be added as they become available to share.')}</p></div></article>`;return}
-    $('works-list').innerHTML=works.map((w,i)=>({w,i})).filter(({w})=>activeFilter==='all'||w.category===activeFilter).map(({w,i})=>{const im=safeImage(w.image);return `<article class="work-card">${im?`<img src="${esc(im)}" alt="${esc(t(w.title,w.titleEn||w.title))}" loading="lazy">`:`<div class="work-placeholder">${esc(w.category||'PROJECT')}</div>`}<div class="work-body"><span class="eyebrow">${esc(t(w.type,w.typeEn||w.type))} / ${esc(w.category)}</span><h3>${esc(t(w.title,w.titleEn||w.title))}</h3><p>${esc(t(w.summary,w.summaryEn||w.summary))}</p><button class="filter" data-work="${i}">${t('詳細を見る','View details')} ↗</button></div></article>`}).join('');
-    $('works-list').querySelectorAll('[data-work]').forEach(b=>b.onclick=()=>openWork(Number(b.dataset.work)));
+  const button = document.querySelector('.menu-toggle');
+  const nav = document.getElementById('navigation');
+  const mobile = window.matchMedia('(max-width: 639px)');
+  function setOpen(open, returnFocus = false) {
+    button.setAttribute('aria-expanded', String(open));
+    button.querySelector('span').textContent = open ? '−' : '＋';
+    nav.hidden = mobile.matches && !open;
+    if (returnFocus) button.focus();
   }
-  function openWork(i){const w=cfg.works[i];if(!w)return;const im=safeImage(w.image),url=safeLink(w.url);$('work-detail').innerHTML=`<span class="eyebrow">${esc(t(w.type,w.typeEn||w.type))} / ${esc(w.category)}</span><h3>${esc(t(w.title,w.titleEn||w.title))}</h3>${im?`<img src="${esc(im)}" alt="${esc(t(w.title,w.titleEn||w.title))}">`:''}<p>${esc(t(w.detail||w.summary,w.detailEn||w.summaryEn||w.detail||w.summary))}</p>${url?`<a class="btn secondary" target="_blank" rel="noopener noreferrer" href="${esc(url)}">${t('作品を開く','Open project')} ↗</a>`:''}`;$('work-dialog').showModal();}
-  function renderContact(){const c=cfg.contacts||{};const links=[];const cw=safeLink(c.crowdworks),gh=safeLink(c.github);if(cw)links.push(`<a class="btn primary" href="${esc(cw)}" target="_blank" rel="noopener noreferrer">${t('クラウドワークスで相談','Contact via CrowdWorks')} ↗</a>`);if(c.email&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email))links.push(`<a class="btn ${cw?'ghost':'primary'}" href="mailto:${esc(c.email)}">${t('メールで相談','Send an email')} ↗</a>`);if(gh)links.push(`<a class="btn ghost" href="${esc(gh)}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>`);$('contact-actions').innerHTML=links.length?links.join(''):`<div class="contact-note">${t('お問い合わせ先は準備中です。','Contact information is being prepared.')}</div>`;}
-  function setLanguage(){document.documentElement.lang=lang;document.querySelectorAll('[data-i]').forEach(el=>el.innerHTML=lang==='ja'?initial[el.dataset.i]:(en[el.dataset.i]||initial[el.dataset.i]));$('language').textContent=t('EN','JP');$('language').setAttribute('aria-label',t('Switch to English','日本語に切り替え'));$('menu').setAttribute('aria-label',t('メニュー','Menu'));document.querySelector('nav').setAttribute('aria-label',t('メインナビゲーション','Main navigation'));$('filters').setAttribute('aria-label',t('制作実績の絞り込み','Filter projects'));renderServices();renderWorks();renderContact();updateThemeLabel();}
-  function updateThemeLabel(){const dark=document.documentElement.dataset.theme==='dark';$('theme').setAttribute('aria-label',dark?t('ライトモードに切り替え','Switch to light mode'):t('ダークモードに切り替え','Switch to dark mode'));$('theme').setAttribute('aria-pressed',String(dark));$('theme').innerHTML=dark?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></svg>':'<svg viewBox="0 0 24 24" fill="none"><path d="M20.9 13.1A9 9 0 0 1 10.9 3.1 9 9 0 1 0 20.9 13.1Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';}
-  document.querySelectorAll('[data-name]').forEach(el=>el.textContent=cfg.name||'PORTFOLIO.');document.title=(cfg.name||'Portfolio')+' | Web & Digital Development';document.querySelector('meta[property="og:title"]').content=document.title;$('year').textContent=new Date().getFullYear();
-  document.documentElement.dataset.theme=storage.get('portfolio-theme')==='dark'?'dark':'light';$('theme').onclick=()=>{document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';storage.set('portfolio-theme',document.documentElement.dataset.theme);updateThemeLabel()};$('language').onclick=()=>{lang=lang==='ja'?'en':'ja';storage.set('portfolio-language',lang);setLanguage()};
-  function menu(open){$('menu').setAttribute('aria-expanded',String(open));$('nav-links').classList.toggle('open',open)}$('menu').onclick=()=>menu($('menu').getAttribute('aria-expanded')!=='true');$('nav-links').querySelectorAll('a').forEach(a=>a.onclick=()=>menu(false));document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});$('close-dialog').onclick=()=>$('work-dialog').close();$('work-dialog').addEventListener('click',e=>{if(e.target===$('work-dialog'))$('work-dialog').close()});
-  setLanguage();
-  if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('reveal');observer.unobserve(e.target)}}),{threshold:.08});document.querySelectorAll('.section').forEach(el=>observer.observe(el));}
+  function sync() {
+    const wasInNav = nav.contains(document.activeElement);
+    const wasOnButton = document.activeElement === button;
+    button.hidden = !mobile.matches;
+    setOpen(false);
+    if (mobile.matches && wasInNav) button.focus();
+    if (!mobile.matches && wasOnButton) nav.querySelector('a').focus();
+  }
+  button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
+  nav.addEventListener('click', event => {
+    const link = event.target.closest('a');
+    if (!link || !mobile.matches) return;
+    event.preventDefault();
+    setOpen(false);
+    const section = document.querySelector(link.getAttribute('href'));
+    const target = section?.querySelector('h2') || section;
+    if (target) { target.setAttribute('tabindex', '-1'); target.focus({preventScroll:true}); section.scrollIntoView(); history.replaceState(null, '', link.getAttribute('href')); }
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && mobile.matches && button.getAttribute('aria-expanded') === 'true') setOpen(false, true);
+  });
+  mobile.addEventListener('change', sync);
+  sync();
+})();
+
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const active = new Map();
+  const segments = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('ja', {granularity:'grapheme'}) : null;
+  function finish(el) {
+    const state = active.get(el);
+    if (!state) return;
+    cancelAnimationFrame(state.frame);
+    el.replaceChildren(...state.original);
+    active.delete(el);
+  }
+  function update() {
+    if (reduced.matches) [...active.keys()].forEach(finish);
+  }
+  function type(el) {
+    if (reduced.matches || document.hidden) return;
+    finish(el);
+    const original = [...el.childNodes];
+    const accessible = document.createElement('span');
+    accessible.className = 'type-accessible';
+    original.forEach(node => accessible.append(node.cloneNode(true)));
+    const visual = document.createElement('span');
+    visual.setAttribute('aria-hidden','true');
+    const chars = [];
+    function copy(node, parent) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const letters = segments ? [...segments.segment(node.textContent)].map(x=>x.segment) : Array.from(node.textContent);
+        letters.forEach(letter => {
+          const span = document.createElement('span');
+          span.className = 'type-char pending'; span.textContent = letter;
+          chars.push(span); parent.append(span);
+        });
+      } else if (node.nodeType === Node.ELEMENT_NODE) {
+        const clone = node.cloneNode(false); clone.removeAttribute('id');
+        [...node.childNodes].forEach(child=>copy(child,clone)); parent.append(clone);
+      }
+    }
+    original.forEach(node => copy(node,visual));
+    if (!chars.length) return;
+    // Hidden characters retain the complete text's wrapping and height.
+    el.replaceChildren(accessible,visual);
+    const state = {original, frame:0, start:null, shown:0};
+    active.set(el,state);
+    const duration = Math.min(3600, Math.max(1100,chars.length*55));
+    function tick(now) {
+      if (!active.has(el)) return;
+      if (state.start === null) state.start = now;
+      const count = Math.min(chars.length, Math.floor((now-state.start)/duration*chars.length)+1);
+      if (state.shown) chars[state.shown-1].classList.remove('caret');
+      for (let i=state.shown;i<count;i++) chars[i].classList.remove('pending');
+      state.shown=count;
+      if (count===chars.length) { finish(el); return; }
+      chars[count-1].classList.add('caret');
+      state.frame=requestAnimationFrame(tick);
+    }
+    state.frame=requestAnimationFrame(tick);
+  }
+  reduced.addEventListener('change',update);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden) [...active.keys()].forEach(finish);});
+  document.addEventListener('focusin',event=>{
+    for(const el of active.keys()) if(el===event.target || el.contains(event.target)) finish(el);
+  });
+  update();
+  const targets = [...document.querySelectorAll('h1, h2, .category h3, .category-body > p:last-child, .hero-description, .about-copy > p:not(.eyebrow), .contact-copy > p')];
+  const visible = new Set();
+  const timers = new Map();
+  function start(el) {
+    if (document.hidden || reduced.matches || timers.has(el)) return;
+    timers.set(el, setTimeout(() => {
+      timers.delete(el);
+      if (visible.has(el) && !document.hidden) type(el);
+    }, 180));
+  }
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) { visible.add(entry.target); start(entry.target); }
+        else {
+          visible.delete(entry.target);
+          clearTimeout(timers.get(entry.target)); timers.delete(entry.target);
+          finish(entry.target);
+        }
+      });
+    }, {threshold:.25, rootMargin:'0px 0px -60px 0px'});
+    targets.forEach(el => observer.observe(el));
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) visible.forEach(start);
+    });
+  }
+})();
+
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  if (!('IntersectionObserver' in window)) return;
+  const visible = new Set();
+  function enter(el) {
+    if (!reduced.matches && !document.hidden) el.classList.add('ui-enter');
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {visible.add(entry.target); enter(entry.target);}
+      else {visible.delete(entry.target); entry.target.classList.remove('ui-enter');}
+    });
+  }, {threshold:.2,rootMargin:'0px 0px -50px 0px'});
+  document.querySelectorAll('.category, .about-art, .contact-panel, .empty-state, .hero-copy > .button').forEach(el => observer.observe(el));
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) visible.forEach(el => el.classList.remove('ui-enter'));
+    else visible.forEach(enter);
+  });
 })();
